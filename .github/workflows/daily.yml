@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: 获取分析代码
-        run: git clone --depth 1 https://github.com/mmfith/daily_stock_analysis/.git repo
+        run: git clone --depth 1 https://github.com/mmfith/daily_stock_analysis.git repo
 
       - name: 设置 Python
         uses: actions/setup-python@v5
