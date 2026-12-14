@@ -1,0 +1,74 @@
+name: 每日股票分析
+
+on:
+  schedule:
+    - cron: '17 0 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 运行模式
+        required: true
+        default: full
+        type: choice
+        options: [full, stocks-only, market-only]
+      force_run:
+        description: 强制运行（跳过交易日检查）
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: stock-analysis
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 获取分析代码
+        run: git clone --depth 1 https://github.com/mmfith/daily_stock_analysis/.git repo
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 安装依赖
+        working-directory: repo
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 创建目录
+        run: mkdir -p repo/data repo/logs repo/reports
+
+      - name: 执行股票分析
+        working-directory: repo
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SERVERCHAN3_SENDKEY: ${{ secrets.SERVERCHAN3_SENDKEY }}
+          STOCK_LIST: ${{ vars.STOCK_LIST }}
+          MARKET_REVIEW_ENABLED: 'true'
+          TZ: Asia/Shanghai
+        run: |
+          FORCE=""
+          if [ "${{ inputs.force_run }}" = "true" ]; then FORCE="--force-run"; fi
+          case "${{ inputs.mode }}" in
+            stocks-only) python main.py --no-market-review $FORCE ;;
+            market-only) python main.py --market-review $FORCE ;;
+            *)           python main.py $FORCE ;;
+          esac
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ github.run_number }}
+          path: |
+            repo/reports/
+            repo/logs/
+          retention-days: 30
