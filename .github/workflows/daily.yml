@@ -1,8 +1,5 @@
 name: 每日股票分析
-
 on:
-  schedule:
-    - cron: '17 0 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
@@ -16,11 +13,9 @@ on:
         required: false
         default: false
         type: boolean
-
 concurrency:
   group: stock-analysis
   cancel-in-progress: false
-
 jobs:
   analyze:
     runs-on: ubuntu-latest
@@ -28,22 +23,18 @@ jobs:
     steps:
       - name: 获取分析代码
         run: git clone --depth 1 https://github.com/mmfith/daily_stock_analysis.git repo
-
       - name: 设置 Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
-
       - name: 安装依赖
         working-directory: repo
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
       - name: 创建目录
         run: mkdir -p repo/data repo/logs repo/reports
-
       - name: 执行股票分析
         working-directory: repo
         env:
@@ -55,14 +46,13 @@ jobs:
           MARKET_REVIEW_ENABLED: 'true'
           TZ: Asia/Shanghai
         run: |
-          FORCE=""
-          if [ "${{ inputs.force_run }}" = "true" ]; then FORCE="--force-run"; fi
-          case "${{ inputs.mode }}" in
+          FORCE=\"\"
+          if [ \"${{ inputs.force_run }}\" = \"true\" ]; then FORCE=\"--force-run\"; fi
+          case \"${{ inputs.mode }}\" in
             stocks-only) python main.py --no-market-review $FORCE ;;
             market-only) python main.py --market-review $FORCE ;;
             *)           python main.py $FORCE ;;
           esac
-
       - name: 上传报告
         if: always()
         uses: actions/upload-artifact@v4
