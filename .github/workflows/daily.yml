@@ -46,9 +46,9 @@ jobs:
           MARKET_REVIEW_ENABLED: 'true'
           TZ: Asia/Shanghai
         run: |
-          FORCE=\"\"
-          if [ \"${{ inputs.force_run }}\" = \"true\" ]; then FORCE=\"--force-run\"; fi
-          case \"${{ inputs.mode }}\" in
+          FORCE=""
+          if [ "${{ inputs.force_run }}" = "true" ]; then FORCE="--force-run"; fi
+          case "${{ inputs.mode }}" in
             stocks-only) python main.py --no-market-review $FORCE ;;
             market-only) python main.py --market-review $FORCE ;;
             *)           python main.py $FORCE ;;
