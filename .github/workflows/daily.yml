@@ -45,6 +45,7 @@ jobs:
           STOCK_LIST: ${{ vars.STOCK_LIST }}
           MARKET_REVIEW_ENABLED: 'true'
           TZ: Asia/Shanghai
+          PER_STOCK_TIMEOUT_SECONDS: '600'
         run: |
           FORCE=""
           if [ "${{ inputs.force_run }}" = "true" ]; then FORCE="--force-run"; fi
